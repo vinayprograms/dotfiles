@@ -14,6 +14,15 @@ echo "Please add 'ZETDIR' and 'PRJDIR' paths to $HOME/.gtdrc"
 ln -sf "$HOME/.local/dotfiles/.tmux.conf" "$HOME/.tmux.conf"
 ln -sf "$HOME/.local/dotfiles/.vimrc" "$HOME/.vimrc"
 ln -sf "$HOME/.local/dotfiles/.inputrc" "$HOME/.inputrc"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+nvim_config="$config_home/nvim"
+if [ -e "$nvim_config" ] || [ -L "$nvim_config" ]; then
+  if [ ! "$nvim_config" -ef "$SCRIPT_DIR/nvim" ]; then
+    printf 'Leaving existing Neovim config untouched: %s\n' "$nvim_config" >&2
+  fi
+else
+  mkdir -p "$config_home" && ln -s "$SCRIPT_DIR/nvim" "$nvim_config" || exit 1
+fi
 
 # Git should ignore ctags files everywhere
 echo "tags" >> ~/.global_ignore
