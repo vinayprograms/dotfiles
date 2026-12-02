@@ -57,8 +57,8 @@ set statusline+=\ %l,%c    	" line,col
 set statusline+=\ (%p%%)   	" percent
 set statusline+=%=         	" left/right separator
 set statusline+=%f\ \ \ \		" relative file path
-" character count + zettel limit warning
-set statusline+=\ C:%{wordcount().chars}%{exists('g:show_warning')?'⚠️\ ':'\ \ '}
+" character count
+set statusline+=\ C:%{wordcount().chars}
 set statusline+=\ W:%{wordcount().words}	" word count
 
 
@@ -159,42 +159,6 @@ augroup autosave_on_idle
   autocmd!
   autocmd CursorHold,CursorHoldI * call AutoSaveAllBuffers()
 augroup END
-
-" Warn after 1000 characters. Useful for Zettelkasten
-" Blinking animation
-function! BlinkZettelWarning(timer_id)
-	" Check total number of characters
-	let totalChars = strlen(join(getline(1, '$'), "\n"))
-	" Toggle the warning symbol based on character count and current
-	" visibility
-	if totalChars >= 5000 && !exists('g:show_warning')
-			let g:show_warning = 1
-	elseif exists('g:show_warning')
-		unlet g:show_warning
-	endif
-	" Trigger status line update
-	redrawstatus
-endfunction
-" Function to toggle zettel warning
-function! ToggleZettelWarning()
-	" Check if blinking timer exists and is active
-	if exists('s:blink_timer')
-		"Timer exists. Stop it and clear warning
-		call timer_stop(s:blink_timer)
-		unlet s:blink_timer
-		if exists('g:show_warning')
-			unlet g:show_warning
-		endif
-	else
-		" Timer doesn't exist. Start it
-		let s:blink_timer = timer_start(500, 'BlinkZettelWarning', {'repeat': -1})
-	endif
-	" Update status line to reflect change
-	redrawstatus
-endfunction
-command! ZetWarn call ToggleZettelWarning()
-" Start timer to blink zettel warning
-let s:blink_timer = timer_start(500, 'BlinkZettelWarning', {'repeat': -1})
 
 "let g:polyglot_disabled = ['markdown']
 "let g:vim_markdown_edit_url_in = 'tab'
