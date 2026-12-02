@@ -18,7 +18,7 @@ export TERM=xterm-256color-italic
 #fi
 
 export force_color_prompt=yes
-export EDITOR=vim
+export EDITOR=nvim
 #export EDITOR="$HOME/.local/bin/toolsh/emacs-editor"
 set -o vi
 
