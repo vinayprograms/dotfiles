@@ -494,4 +494,4 @@ let g:ale_linters = {'go': ['gometalinter', 'gofmt','gobuild']}
 
 let g:fzf_layout = { 'down': '~40%' }
 autocmd VimEnter * if isdirectory(expand('%')) | call fzf#run(fzf#wrap({'source': 'find . -type f', 'sink': 'e'})) | endif
-
+autocmd BufRead,BufNewFile .crushrc set syntax=off
