@@ -34,6 +34,7 @@ filetype plugin indent on
 set wildmenu
 " turn on default spell checking
 set spell spelllang=en_us
+let mapleader = " "          " Sets the spacebar as the leader key
 
 " ---------- reset cursor when entering vim ----------
 " Set block cursor + default color on enter
