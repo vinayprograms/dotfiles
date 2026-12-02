@@ -116,7 +116,9 @@ nnoremap <Space>l <C-w>l
 
 " ---------- Custom behaviours ----------
 " fzf support
-set rtp+=/opt/homebrew/opt/fzf
+for s:d in ['/opt/homebrew/opt/fzf', '/usr/local/opt/fzf', '/usr/share/doc/fzf/examples', '/usr/share/fzf', expand('~/.fzf')]
+  if filereadable(s:d . '/plugin/fzf.vim') | exe 'set rtp+=' . s:d | break | endif
+endfor
 
 " [copied from rwxrob] start at last place you were editing
 au BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | exe "normal! g'\"" | endif

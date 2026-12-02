@@ -31,12 +31,14 @@ if ! shopt -oq posix; then
   fi
 fi
 
-# FZF
-[ -f ~/.fzf.bash ] && source ~/.fzf.bash
-# Autocompletion
-[[ $- == *i* ]] && source "/opt/homebrew/Cellar/fzf/0.46.1/shell/completion.bash" 2> /dev/null
-# key bindings
-[[ $- == *i* ]] && source "/opt/homebrew/Cellar/fzf/0.46.1/shell/key-bindings.bash" 2> /dev/null
+# FZF completion and key bindings
+if [[ $- == *i* ]]; then
+  if command -v fzf >/dev/null && fzf --bash >/dev/null 2>&1; then
+    eval "$(fzf --bash)"
+  elif [ -f ~/.fzf.bash ]; then
+    source ~/.fzf.bash
+  fi
+fi
 
 
 # enable color support of ls and also add handy aliases
