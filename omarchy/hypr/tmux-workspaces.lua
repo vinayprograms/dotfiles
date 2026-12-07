@@ -61,37 +61,25 @@ local directions = {
 local close = hl.dsp.window.close()
 local reset = hl.dsp.submap("reset")
 local prefix = hl.dsp.submap("tmux-workspaces")
-local sequence = hl.dsp.submap("workspace-escape")
+local sequence = hl.dsp.submap("workspace-caps")
 local sequence_generation = 0
-local function forward_escape()
-  hl.dispatch(hl.dsp.send_key_state({ mods = "", key = "Escape", state = "down" }))
-  hl.dispatch(hl.dsp.send_key_state({ mods = "", key = "Escape", state = "up" }))
-end
-
-local function cancel_sequence()
-  hl.dispatch(reset)
-  forward_escape()
-end
 
 local function await_space()
   sequence_generation = sequence_generation + 1
   local generation = sequence_generation
   hl.dispatch(sequence)
   hl.timer(function()
-    if generation == sequence_generation and hl.get_current_submap() == "workspace-escape" then
-      cancel_sequence()
+    if generation == sequence_generation and hl.get_current_submap() == "workspace-caps" then
+      hl.dispatch(reset)
     end
   end, { timeout = 650, type = "oneshot" })
 end
 
-hl.bind("Escape", await_space, { description = "Start workspace prefix (then Space)" })
-hl.define_submap("workspace-escape", function()
-  hl.bind("Space", prefix, { description = "Tmux-style workspace prefix" })
-  hl.bind("Escape", function()
-    forward_escape()
-    await_space()
-  end)
-  hl.bind("catchall", cancel_sequence, { non_consuming = true })
+hl.bind("code:66", await_space, { non_consuming = true, description = "Caps Lock: send Escape and watch for Space" })
+hl.define_submap("workspace-caps", function()
+  hl.bind("Space", prefix, { description = "Pane and workspace prefix" })
+  hl.bind("code:66", await_space, { non_consuming = true })
+  hl.bind("catchall", reset, { non_consuming = true })
 end)
 hl.define_submap("tmux-workspaces", "reset", function()
   o.bind("C", "Create workspace", new_workspace)
