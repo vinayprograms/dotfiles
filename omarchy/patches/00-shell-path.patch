@@ -1,0 +1,12 @@
+diff --git a/shell/shell.qml b/shell/shell.qml
+--- a/shell/shell.qml
++++ b/shell/shell.qml
+@@ -25,7 +25,7 @@
+   // sibling directories under plugins/. OMARCHY_PATH is provided by the uwsm
+   // session environment and is the single source of truth for this checkout.
+   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+-  readonly property string shellPath: omarchyPath + "/shell"
++  readonly property string shellPath: Quickshell.shellDir
+   readonly property string firstPartyPluginsDir: shellPath + "/plugins"
+   readonly property string defaultsPath: omarchyPath + "/config/omarchy/shell.json"
+   readonly property string userConfigPath: home + "/.config/omarchy/shell.json"

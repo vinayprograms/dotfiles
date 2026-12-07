@@ -1,0 +1,138 @@
+diff --git a/shell/Ui/BarIconButton.qml b/shell/Ui/BarIconButton.qml
+--- a/shell/Ui/BarIconButton.qml
++++ b/shell/Ui/BarIconButton.qml
+@@ -7,7 +7,8 @@
+ 
+   property Component iconComponent: null
+   property real slotSize: Style.bar.iconSlot
+-  property real opticalSize: Style.bar.iconCanvas
++  readonly property int floatingIconStep: root.bar && root.bar.floatingGroups ? 1 : 0
++  property real opticalSize: Style.bar.iconCanvas + floatingIconStep
+   property bool debugOpticalBounds: Quickshell.env("OMARCHY_DEBUG_BAR_ICONS") === "1"
+   readonly property real opticalCenterErrorX: glyph.visible ? glyph.paintedCenterX - opticalCanvas.width / 2 : 0
+   readonly property real glyphPaintedWidth: glyph.visible ? glyph.tightWidth : 0
+@@ -32,7 +33,7 @@
+       visible: root.iconComponent === null
+       text: root.text
+       fontFamily: root.fontFamily
+-      fontSize: root.fontSize
++      fontSize: root.fontSize + root.floatingIconStep
+       color: root.active && root.useActiveColor ? root.activeColor : root.foreground
+       rotation: root.textRotation
+       debugBounds: root.debugOpticalBounds
+diff --git a/shell/Ui/WidgetButton.qml b/shell/Ui/WidgetButton.qml
+--- a/shell/Ui/WidgetButton.qml
++++ b/shell/Ui/WidgetButton.qml
+@@ -80,7 +80,7 @@
+     text: root.text
+     color: root.active && root.useActiveColor ? root.activeColor : root.foreground
+     font.family: root.fontFamily
+-    font.pixelSize: root.fontSize
++    font.pixelSize: root.fontSize + (root.bar && root.bar.floatingGroups ? 1 : 0)
+     renderType: Text.NativeRendering
+     rotation: root.textRotation
+     horizontalAlignment: Text.AlignHCenter
+diff --git a/shell/plugins/bar/Bar.qml b/shell/plugins/bar/Bar.qml
+--- a/shell/plugins/bar/Bar.qml
++++ b/shell/plugins/bar/Bar.qml
+@@ -44,6 +44,9 @@
+   property bool requestedTransparent: false
+   property bool useTransparentForeground: false
+   property bool transparent: false
++  readonly property bool floatingGroups: requestedTransparent && !vertical
++  readonly property int groupSidePadding: Style.space(10)
++  readonly property int groupEdgeMargin: Style.space(8)
+   property bool centerSectionHovered: false
+   // One bar surface exists per monitor and each reports into this count, so a
+   // pointer crossing from one monitor's bar to another's stays counted however
+@@ -66,7 +69,7 @@
+   property color themeContrastForeground: Color.background
+   property color transparentForeground: Color.bar.text
+   property color foreground: themeForeground
+-  property color barForeground: useTransparentForeground ? transparentForeground : themeForeground
++  property color barForeground: useTransparentForeground && !floatingGroups ? transparentForeground : themeForeground
+   property bool foregroundAnimationEnabled: true
+   property color background: Color.bar.background
+   property color urgent: Color.bar.active
+@@ -1054,7 +1057,7 @@
+ 
+     implicitWidth: root.vertical ? root.barSize : 0
+     implicitHeight: root.vertical ? 0 : Math.max(root.barSize, notchFloor)
+-    color: root.transparent ? "transparent" : root.background
++    color: root.transparent || root.floatingGroups ? "transparent" : root.background
+     surfaceFormat.opaque: false
+     WlrLayershell.namespace: "omarchy-bar"
+     WlrLayershell.layer: WlrLayer.Top
+@@ -1148,13 +1151,13 @@
+ 
+         LeftModules {
+           anchors.left: parent.left
+-          anchors.leftMargin: Style.space(8)
++          anchors.leftMargin: root.groupEdgeMargin + (root.floatingGroups ? root.groupSidePadding : 0)
+           anchors.verticalCenter: parent.verticalCenter
+         }
+ 
+         RightModules {
+           anchors.right: parent.right
+-          anchors.rightMargin: Style.space(8)
++          anchors.rightMargin: root.groupEdgeMargin + (root.floatingGroups ? root.groupSidePadding : 0)
+           anchors.verticalCenter: parent.verticalCenter
+         }
+       }
+@@ -1312,6 +1315,13 @@
+     return idx === -1 ? null : entries[idx]
+   }
+ 
++  component GroupBackdrop: Rectangle {
++    height: root.barSize
++    color: root.background
++    radius: height / 2
++    z: -1
++  }
++
+   component LeftModules: ModuleList {
+     entries: root.layoutEntries("left")
+     region: "left"
+@@ -1353,8 +1363,18 @@
+           anchors.centerIn: parent
+         }
+ 
++        GroupBackdrop {
++          visible: root.floatingGroups && centerRoot.hasAnchor && width > 0
++          width: beforeAnchor.width + centerAnchorModule.width + afterAnchor.width + 2 * root.groupSidePadding
++          anchors.right: afterAnchor.right
++          anchors.rightMargin: -root.groupSidePadding
++          anchors.verticalCenter: centerAnchorModule.verticalCenter
++        }
++
+         ModuleList {
++          id: beforeAnchor
+           visible: centerRoot.hasAnchor
++          groupBackdrop: false
+           entries: root.entriesBefore(centerRoot.entries, root.centerAnchor)
+           region: "center"
+           anchors.right: centerAnchorModule.left
+@@ -1370,7 +1390,9 @@
+         }
+ 
+         ModuleList {
++          id: afterAnchor
+           visible: centerRoot.hasAnchor
++          groupBackdrop: false
+           entries: root.entriesAfter(centerRoot.entries, root.centerAnchor)
+           region: "center"
+           anchors.left: centerAnchorModule.right
+@@ -1512,6 +1534,13 @@
+ 
+     property var entries: []
+     property string region: ""
++    property bool groupBackdrop: true
++
++    GroupBackdrop {
++      visible: root.floatingGroups && moduleListRoot.groupBackdrop && moduleListRoot.width > 0
++      width: moduleListRoot.width + 2 * root.groupSidePadding
++      anchors.centerIn: parent
++    }
+ 
+     visible: entries.length > 0
+     // A hidden list must not build its modules. The center section declares

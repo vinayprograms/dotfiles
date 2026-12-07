@@ -1,0 +1,73 @@
+diff --git a/shell/plugins/menu/Menu.qml b/shell/plugins/menu/Menu.qml
+--- a/shell/plugins/menu/Menu.qml
++++ b/shell/plugins/menu/Menu.qml
+@@ -99,12 +99,12 @@
+   property int contentMargin: Style.spacing.panelPadding
+   property int headerHeight: Math.max(Style.space(34), Style.font.title + Style.spacing.controlPaddingY * 2)
+   property int contentSpacing: Style.spacing.md
+-  property int baseRowHeight: Math.max(Style.space(50), Style.font.body + Style.spacing.rowPaddingX * 2)
+-  property int detailRowHeight: Math.max(Style.space(58), Style.font.body + Style.font.caption + Style.spacing.rowPaddingX * 2)
++  property int baseRowHeight: Math.max(Style.space(32), Math.max(Style.font.heading, Style.font.iconLarge) + Style.space(10))
++  property int detailRowHeight: Math.max(Style.space(44), Style.font.heading + Style.font.bodySmall + Style.space(14))
+   // How much of the first hidden row stays visible at the fold — enough to
+   // read as a cut-off row rather than a bottom border.
+   property int rowPeek: Math.round(baseRowHeight * 0.55)
+-  property int rowSpacing: Style.spacing.xs
++  property int rowSpacing: Style.spacing.xxs
+   property int dividerHeight: Style.space(17)
+   property bool searchDivider: false
+   property int layoutSerial: 0
+@@ -1207,7 +1207,7 @@
+             color: root.foreground
+             opacity: root.filterText ? 1 : 0.58
+             font.family: root.fontFamily
+-            font.pixelSize: Style.font.heading
++            font.pixelSize: Math.max(1, Style.font.heading - 2)
+             elide: Text.ElideRight
+           }
+ 
+@@ -1335,7 +1335,7 @@
+                   text: row.label
+                   color: row.hasCursor ? root.selectedText : root.foreground
+                   font.family: root.fontFamily
+-                  font.pixelSize: Style.font.heading
++                  font.pixelSize: Math.max(1, Style.font.heading - 2)
+                   font.weight: Font.Medium
+                   elide: Text.ElideRight
+                 }
+@@ -1348,7 +1348,7 @@
+                   color: root.foreground
+                   opacity: 0.52
+                   font.family: root.fontFamily
+-                  font.pixelSize: Style.font.bodySmall
++                  font.pixelSize: Math.max(1, Style.font.bodySmall - 1)
+                   elide: Text.ElideRight
+                 }
+               }
+@@ -1368,7 +1368,7 @@
+                   color: root.foreground
+                   opacity: 0.45
+                   font.family: root.fontFamily
+-                  font.pixelSize: Style.font.body
++                  font.pixelSize: Math.max(1, Style.font.body - 1)
+                   anchors.verticalCenter: parent.verticalCenter
+                 }
+ 
+@@ -1378,7 +1378,7 @@
+                   color: row.hasCursor ? root.selectedText : root.foreground
+                   opacity: row.kind === "menu" || row.kind === "link" ? 0.36 : 0
+                   font.family: root.fontFamily
+-                  font.pixelSize: Style.font.heading
++                  font.pixelSize: Math.max(1, Style.font.heading - 2)
+                   font.weight: Font.Normal
+                   anchors.verticalCenter: parent.verticalCenter
+                 }
+@@ -1463,7 +1463,7 @@
+               color: root.foreground
+               opacity: 0.7
+               font.family: root.fontFamily
+-              font.pixelSize: Style.font.title
++              font.pixelSize: Math.max(1, Style.font.title - 2)
+               horizontalAlignment: Text.AlignHCenter
+               width: Style.space(320)
+             }

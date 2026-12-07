@@ -1,0 +1,193 @@
+diff --git a/shell/plugins/notifications/Service.qml b/shell/plugins/notifications/Service.qml
+--- a/shell/plugins/notifications/Service.qml
++++ b/shell/plugins/notifications/Service.qml
+@@ -1,14 +1,12 @@
+ // Notification service for the omarchy shell.
+ 
+ import QtQuick
+-import QtQuick.Layouts
+ import Quickshell
+ import Quickshell.Io
+ import Quickshell.Wayland
+ import Quickshell.Services.Notifications
+ import qs.Commons
+ 
+-import "components"
+ import "NotificationLogic.js" as NotificationLogic
+ 
+ Item {
+@@ -942,77 +940,84 @@
+     }
+   }
+ 
+-  // -------------------------------------------------------------- popup UI
+-  //
+-  // One PanelWindow per output (Variants on Quickshell.screens) holding the
+-  // stacked toast cards. Layer is Overlay, exclusionMode Ignore, no
+-  // keyboard focus — popups are passive surfaces and must never steal input
+-  // from the focused application.
+-
+   Variants {
+     model: Quickshell.screens
+ 
+     PanelWindow {
+-      id: popupWindow
+       required property var modelData
+       screen: modelData
+       visible: popupModel.count > 0
+-
+-      WlrLayershell.namespace: "omarchy-notifications"
+-      WlrLayershell.layer: WlrLayer.Overlay
++      implicitHeight: Style.space(32)
++      anchors { bottom: true; left: true; right: true }
++      WlrLayershell.namespace: "omarchy-notification-ticker"
++      WlrLayershell.layer: WlrLayer.Top
+       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+       exclusionMode: ExclusionMode.Ignore
++      surfaceFormat.opaque: false
+       color: "transparent"
+ 
+-      readonly property var popupPlacement: NotificationLogic.popupPlacement(
+-        service.barPosition, service.barClearance, Style.gapsOut)
+-
+-      // Full-screen, fixed-size surface (like the OSD overlay). Adding or
+-      // removing a toast changes only the content inside; the Wayland surface
+-      // never resizes, so the compositor can't briefly scale a stale buffer --
+-      // which is what stretched/squished the cards during count changes.
+-      anchors { top: true; bottom: true; left: true; right: true }
+-
+-      // Keep the surface click-through except over the toast column, so the
+-      // rest of the (invisible) full-screen overlay never eats input.
+-      mask: Region { item: popupColumn }
+-
+-      ColumnLayout {
+-        id: popupColumn
+-        anchors.right: parent.right
+-        anchors.top: parent.top
+-        anchors.topMargin: popupWindow.popupPlacement.margins.top
+-        anchors.rightMargin: popupWindow.popupPlacement.margins.right
+-        spacing: Style.space(8)
++      Rectangle {
++        anchors.fill: parent
++        radius: service.cornerRadius
++        antialiasing: true
++        color: Util.alpha("#434343", 0.70)
++        border.color: Util.alpha("#8c8c8c", 0.65)
++        border.width: 1
++      }
++
++      HoverHandler { id: tickerHover }
++
++      Item {
++        id: viewport
++        anchors.fill: parent
++        anchors.leftMargin: Style.space(12)
++        anchors.rightMargin: Style.space(12)
++        clip: true
++        readonly property real overflow: Math.max(0, headlines.implicitWidth - width)
++        readonly property int travelTime: Math.ceil(overflow * 1000 / 85)
++        onOverflowChanged: {
++          crawl.stop()
++          headlines.x = 0
++          if (overflow > 0) crawl.start()
++        }
++
++        SequentialAnimation {
++          id: crawl
++          paused: tickerHover.hovered
++          loops: Animation.Infinite
++          PauseAnimation { duration: 900 }
++          NumberAnimation { target: headlines; property: "x"; from: 0; to: -viewport.overflow; duration: viewport.travelTime }
++          PauseAnimation { duration: 900 }
++          PropertyAction { target: headlines; property: "x"; value: 0 }
++        }
++
++      }
++
++      Row {
++        id: headlines
++        parent: viewport
++        anchors.verticalCenter: viewport.verticalCenter
++        spacing: Style.space(22)
+ 
+         Repeater {
+           model: popupModel
+ 
+-          // The delegate is a slot Item that owns lifetime timer state. The
+-          // actual visuals live in NotificationCard, which the history panel
+-          // also reuses.
+           delegate: Item {
+             id: cardSlot
+             required property int index
+             required property string app
+-            required property string appIcon
+             required property string summary
+             required property string body
+             required property string image
+-            required property string glyph
+             required property int urgency
+             required property double expireTimeout
+-            required property double timestamp
+-
+-            // Each card sizes itself based on mode (text vs media); the slot
+-            // tracks the card so the column auto-fits to whichever is widest.
+-            Layout.preferredWidth: card.implicitWidth
+-            Layout.alignment: Qt.AlignRight
+-            implicitHeight: card.implicitHeight
+-
+-            readonly property real lifetime: service.durationFor(cardSlot.urgency, cardSlot.expireTimeout)
++
++            width: Math.min(Math.max(1, viewport.width * 0.8), headline.implicitWidth + Style.space(12))
++            height: viewport.height
++            readonly property real normalLifetime: service.durationFor(urgency, expireTimeout)
++            readonly property real lifetime: normalLifetime > 0 ? Math.max(normalLifetime, viewport.travelTime + 2200) : 0
+             property real remainingLifetime: 1.0
+-            readonly property bool ticking: cardSlot.lifetime > 0 && !card.hovered
++            readonly property bool ticking: lifetime > 0 && !tickerHover.hovered
+ 
+             // A client updating this notification in place rewrites the row
+             // under the card (see refreshPopup). New text deserves a full look,
+@@ -1038,22 +1043,27 @@
+               }
+             }
+ 
+-            NotificationCard {
+-              id: card
+-              anchors.right: parent.right
+-              app: cardSlot.app
+-              appIcon: cardSlot.appIcon
+-              summary: cardSlot.summary
+-              body: cardSlot.body
+-              image: cardSlot.image
+-              urgency: cardSlot.urgency
+-              timestamp: cardSlot.timestamp
+-              cornerRadius: service.cornerRadius
+-              fontFamily: service.shell && service.shell.bar ? service.shell.bar.fontFamily : ""
+-              glyph: cardSlot.glyph
+-
+-              onCloseRequested: service.dismissPopup(cardSlot.index)
+-              onCardClicked: service.invokePopupDefault(cardSlot.index)
++            Text {
++              id: headline
++              anchors.fill: parent
++              anchors.margins: Style.space(6)
++              textFormat: Text.PlainText
++              text: [cardSlot.app, cardSlot.summary, cardSlot.body].filter(function(part) { return part && part.trim() }).join(" · ").replace(/\s+/g, " ")
++              color: cardSlot.urgency === NotificationUrgency.Critical ? Color.urgent : Color.bar.text
++              font.family: Style.font.family
++              font.pixelSize: Style.font.subtitle
++              verticalAlignment: Text.AlignVCenter
++              elide: Text.ElideRight
++            }
++
++            MouseArea {
++              anchors.fill: parent
++              acceptedButtons: Qt.LeftButton | Qt.RightButton
++              cursorShape: Qt.PointingHandCursor
++              onClicked: function(mouse) {
++                if (mouse.button === Qt.RightButton) service.dismissPopup(cardSlot.index)
++                else service.invokePopupDefault(cardSlot.index)
++              }
+             }
+           }
+         }

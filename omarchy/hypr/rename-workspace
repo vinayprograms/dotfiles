@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+[[ $# == 2 && $1 =~ ^[1-9][0-9]*$ ]] || exit 2
+
+exec {menu_fd}< <(omarchy menu input "Rename workspace ($2)" --width 420)
+menu_pid=$!
+# Read the entire response without silently dropping embedded NUL bytes.
+if IFS= read -r -d '' name <&"$menu_fd"; then
+  while IFS= read -r -d '' discard <&"$menu_fd"; do :; done
+  name=
+fi
+exec {menu_fd}<&-
+wait "$menu_pid" || exit "$?"
+
+LC_ALL=C.UTF-8
+name=${name#"${name%%[![:space:]]*}"}
+name=${name%"${name##*[![:space:]]}"}
+[[ -n $name && $name != *[![:print:]]* ]] || exit 0
+
+# Lua's three-digit decimal escapes quote each UTF-8 byte, not each character.
+LC_ALL=C
+encoded=
+for ((i = 0; i < ${#name}; i++)); do
+  printf -v byte '\\%03d' "'${name:i:1}"
+  encoded+=$byte
+done
+exec hyprctl dispatch "hl.dsp.workspace.rename({ workspace = \"$1\", name = \"$encoded\" })"

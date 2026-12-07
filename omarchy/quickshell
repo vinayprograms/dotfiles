@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+
+shell="$HOME/.config/omarchy/dotfiles-shell/current/shell"
+args=("$@")
+if [[ -f "$shell/shell.qml" ]]; then
+  for ((index = 0; index + 1 < ${#args[@]}; index++)); do
+    if [[ ${args[index]} == -- ]]; then break; fi
+    if [[ ${args[index]} == -p || ${args[index]} == --path ]] && [[ ${args[index+1]} == /usr/share/omarchy/shell ]]; then
+      args[index+1]=$shell
+      break
+    fi
+  done
+fi
+exec /usr/bin/quickshell "${args[@]}"
