@@ -12,6 +12,8 @@ shopt -s checkwinsize
 # colored GCC warnings and errors
 export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
+export PS1='\W]▶ \[\e[0m\]'
+
 SCRIPT_DIR=$( cd -- "$( dirname -- "$(readlink -f ${BASH_SOURCE[0]})" )" &> /dev/null && pwd )
 
 if [[ -f "$SCRIPT_DIR/parts/.bash_aliases" ]] ; then
