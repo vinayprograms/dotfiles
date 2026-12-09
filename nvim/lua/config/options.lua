@@ -40,8 +40,7 @@ opt.foldmethod = 'indent'
 opt.foldlevel = 99
 
 opt.termguicolors = true
--- Block in normal, blinking bar in insert, blinking underline in replace.
-opt.guicursor = 'n-v-c-sm:block,i-ci-ve:ver25-blinkon500-blinkoff500,r-cr-o:hor20-blinkon500-blinkoff500'
+opt.guicursor = 'n-c-sm:block-NormalCursor,v-ve:block-VisualCursor,i-ci:ver25-InsertCursor,r-cr-o:hor20-NormalCursor-blinkon500-blinkoff500'
 
 for _, dir in ipairs({
   '/opt/homebrew/opt/fzf',
