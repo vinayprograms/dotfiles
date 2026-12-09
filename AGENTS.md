@@ -33,7 +33,7 @@ git diff --check
 ## Shell and terminal setup
 
 - The documented install is `~/.local/dotfiles/setup.sh`, with `entr`, `fzf`, and `bat` (or `batcat`) installed. Do not run it as a smoke test: it overwrites `~/.bash_profile` and `~/.bashrc` with source stubs, force-links the tmux/Vim/Readline configs, and changes global Git configuration. The stubs and Neovim link use the script's actual location, but the other links assume the checkout is at `~/.local/dotfiles`. Neovim uses `${XDG_CONFIG_HOME:-$HOME/.config}` and leaves an existing config alone.
-- Both Bash entry points source `parts/.bash_aliases` and `.bash_paths`; only `.bash_profile` sources `.bash_completions` and installs the custom terminfo with `tic -x`. The exported `TERM` and tmux's `default-terminal` use the same `xterm-256color-italic` name. `toolsh` and the `ZETDIR`/`PRJDIR` values requested in `~/.gtdrc` are external to the repo.
+- Both Bash entry points source `parts/.bash_aliases` and `.bash_paths`; only `.bash_profile` sources `.bash_completions`. Bash leaves `TERM` alone, and tmux sets `xterm-256color` for its panes. `toolsh` and the `ZETDIR`/`PRJDIR` values requested in `~/.gtdrc` are external to the repo.
 - tmux's attention indicator relies on **silence**, not activity: a running Claude spinner emits output, so enabling `monitor-activity` defeats the indicator. The window-switch hook records `window_activity` in `@seen` to distinguish fresh output from previously seen output; `setw monitor-silence 0` opts a window out.
 
 ## Editors

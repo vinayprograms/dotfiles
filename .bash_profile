@@ -11,12 +11,6 @@ if [[ -f "$SCRIPT_DIR/parts/.bash_completions" ]] ; then
 	source "$SCRIPT_DIR/parts/.bash_completions"
 fi
 
-tic -x "$SCRIPT_DIR"/xterm-256color-italic.terminfo
-
-#if [ -t 1 ]; then
-export TERM=xterm-256color-italic
-#fi
-
 export force_color_prompt=yes
 export EDITOR=nvim
 #export EDITOR="$HOME/.local/bin/toolsh/emacs-editor"
