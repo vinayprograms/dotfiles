@@ -15,6 +15,8 @@ Add `--profile macbook-air` to opt into the internal display scale and notch cal
 
 After an Omarchy update or a change in this directory, rerun the dry run and apply commands. Builds are validated before switching; a patch mismatch stops the install and names the patch to review. Edit the sources here, not the generated files under `~/.config/omarchy/dotfiles-shell/`. If an existing installation predates this overlay, use `--profile macbook-air --migrate-legacy` on its first migration; it only adopts the exact known legacy files or stock equivalents and leaves `monitors.lua` untouched.
 
+If `~/.local/bin/toolsh/restore-omarchy` is executable, the Hyprland overlay starts it at login. Install `toolsh` at that path on each host to enable it. Snapshots stay local to each host.
+
 To undo a transaction, use the backup path printed by the installer:
 
 ```sh

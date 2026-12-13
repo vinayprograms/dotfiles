@@ -45,4 +45,8 @@ end
 hl.unbind("SUPER + W")
 o.bind("SUPER + W", "Close focused tab", close_focused_tab)
 
+hl.on("hyprland.start", function()
+  hl.exec_cmd('/bin/sh -c \'[ ! -x "$HOME/.local/bin/toolsh/restore-omarchy" ] || exec "$HOME/.local/bin/toolsh/restore-omarchy"\'')
+end)
+
 dofile(home .. "/.config/hypr/dotfiles/tmux-workspaces.lua")
