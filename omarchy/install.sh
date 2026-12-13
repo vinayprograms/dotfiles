@@ -243,12 +243,18 @@ for name in shell.json shell.toml; do
 done
 stock_layout=$(jq -ec '.bar.layout' "$stock/config/omarchy/shell.json")
 jq -e --argjson default_layout "$stock_layout" '
-  def workspaces: if type == "object" then .id else . end | . == "omarchy.workspaces" or . == "vinay.workspaces";
+  def entry_id: if type == "object" then .id else . end;
+  def workspaces: entry_id | . == "omarchy.workspaces" or . == "vinay.workspaces";
+  def power: entry_id | . == "omarchy.power" or . == "vinay.power";
   if type != "object" then error("shell.json must be an object") else . end
   | .bar.transparent = true
   | .bar.layout |= ((. // $default_layout) | with_entries(if (.value | type) == "array" then
-    .value |= map(if workspaces then if type == "object" then .id = "vinay.workspaces" else "vinay.workspaces" end else . end) else . end)
-    | if any(.[] | arrays[]; workspaces) then . else .left += [{id: "vinay.workspaces"}] end)
+    .value |= map(
+      if workspaces then if type == "object" then .id = "vinay.workspaces" else "vinay.workspaces" end
+      elif power then {showPercentage: true} + (if type == "object" then . else {} end) + {id: "vinay.power"}
+      else . end) else . end)
+    | if any(.[] | arrays[]; workspaces) then . else .left += [{id: "vinay.workspaces"}] end
+    | if any(.[] | arrays[]; power) then . else .right += [{id: "vinay.power", showPercentage: true}] end)
 ' "$stage/shell.json" > "$stage/after/omarchy/shell.json"
 awk -v profile="$profile" '
   function finish() {
